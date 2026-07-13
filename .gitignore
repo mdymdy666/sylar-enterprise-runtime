@@ -1,0 +1,47 @@
+# Build outputs
+build/
+bin/
+lib/
+temp/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile.generated
+
+# Compiled objects and libraries
+*.o
+*.obj
+*.so
+*.dll
+*.dylib
+*.a
+*.lib
+*.exe
+*.pdb
+
+# Runtime logs and temporary data
+*.log
+*.tmp
+*.db
+*.sqlite
+*.sqlite3
+core
+core.*
+
+# Local-only workspace, records, and scratch areas
+_cleanup_quarantine_*/
+.codex/
+agent_workspace/
+codex.md
+agent.md
+test_report.md
+others/
+docs/LOCAL_INTERVIEW_QUESTIONS.md
+
+# OS and editor metadata
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo

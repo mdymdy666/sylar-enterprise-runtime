@@ -1,0 +1,23 @@
+logs:
+  - name: system
+    level: NOTICE
+    formatter: "%d{%Y-%m-%d %H:%M:%S} [system] [%p] %f:%l - %m%n"
+    appenders:
+      - type: FileLogAppender  # FileLogAppender
+        level: debug
+        file: system.log
+        formatter: "%d{%Y-%m-%d %H:%M:%S} [file] [%p] %m%n"
+      - type: StdoutLogAppender  # StdoutLogAppender
+        level: warn
+        formatter: "%d{%H:%M:%S} [stdout] [%p] %m%n"
+  - name: root
+    level: INFO
+    formatter: "%d{%Y-%m-%d %H:%M:%S} [root] [%p] %f:%l - %m%n"
+    appenders:
+      - type: FileLogAppender  # FileLogAppender
+        level: debug
+        file: root.log
+        formatter: "%d{%Y-%m-%d %H:%M:%S} [file] [%p] %m%n"
+      - type: StdoutLogAppender  # StdoutLogAppender
+        level: warn
+        formatter: "%d{%H:%M:%S} [stdout] [%p] %m%n"

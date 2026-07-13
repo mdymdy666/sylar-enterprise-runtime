@@ -1,0 +1,63 @@
+logs:
+  - name: root
+    level: info
+    appender:
+      - type: FileLogAppender
+        file: log.txt
+      - type: StdoutLogAppender
+  - name: system
+    level: debug
+    appender:
+      - type: FileLogAppender
+        path: log.txt
+      - type: StdoutLogAppender
+system:
+  port: 9090
+  floatval: 5.55
+  int_vec: [20, 50]
+  int_list: [22,33,44]
+  int_set: [23,34,45,23,34,45,0]
+  int_uset: [1,5,3,3,3,3,3,3,3,3,32]
+  str_int_map:
+    k: 1
+    k2: 2345
+    k3: 8888
+  str_int_umap:
+    uk: 1
+    ukk: 22
+    ukkk: 333
+class:
+  person:
+    name: mdy
+    age: 20
+    sex: true
+  map:
+    mdy01:
+      name: mdy01
+      age: 99
+      sex: true
+    mdy02:
+      name: mdy02
+      age: 88
+      sex: true
+  vec_map:
+    k1:
+      - name: mmddyy1
+        age: 22
+        sex: true
+      - name: mmddyy11
+        age: 33
+        sex: false
+      - name: kkk11
+        age: 44
+        sex: true
+    k2:
+      - name: mmddyy2
+        age: 22
+        sex: true
+      - name: mmddyy22
+        age: 33
+        sex: false
+      - name: kkk22
+        age: 44
+        sex: true

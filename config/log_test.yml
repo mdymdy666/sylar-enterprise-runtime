@@ -1,0 +1,11 @@
+logs:
+  - name: thread_safe_logger
+    level: INFO
+    appenders:
+      - type: StdoutLogAppender  # 标准输出
+        level: INFO
+        formatter: "%d{%Y-%m-%d %H:%M:%S} [%t] [%p] %m%n"  # 包含线程ID（%t）
+      - type: FileLogAppender    # 文件输出
+        file: "thread_safe_log.log"  # 输出文件路径
+        level: INFO
+        formatter: "%d{%Y-%m-%d %H:%M:%S} [%t] [%p] %m%n"  # 包含线程ID（%t）

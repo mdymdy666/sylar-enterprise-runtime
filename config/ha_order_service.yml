@@ -1,0 +1,13 @@
+netservice:
+  name: ha_order_service
+  trace:
+    enabled: true
+  error:
+    detail: false
+
+example:
+  order:
+    bind: 0.0.0.0:8090
+    db: /tmp/sylar_orders.sqlite
+    worker_threads: 4
+    readonly: false

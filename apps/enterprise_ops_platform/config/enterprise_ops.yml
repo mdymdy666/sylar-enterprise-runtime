@@ -1,0 +1,19 @@
+enterprise_ops:
+  # 本配置用于本地验证和演示。生产环境必须替换数据库路径、审计日志路径、
+  # 默认账号口令、签名密钥、API key 和会话/token 存储策略。
+  host: "0.0.0.0"
+  port: 8090
+  db_path: "/tmp/enterprise_ops_platform.sqlite"
+  audit_file: "/tmp/enterprise_ops_audit.log"
+  # 请求体、限流和并发保护参数按单进程本地部署设置。
+  max_body_bytes: 1048576
+  rate_limit_requests: 500
+  rate_limit_window_ms: 60000
+  max_concurrent: 128
+
+netservice:
+  name: "enterprise-ops-platform"
+  trace:
+    enabled: true
+  error:
+    detail: false

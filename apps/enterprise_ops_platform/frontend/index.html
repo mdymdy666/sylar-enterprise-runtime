@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Enterprise Ops Platform</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div id="toast" class="toast" aria-live="polite"></div>
+
+  <main id="loginView" class="login-shell">
+    <section class="login-panel">
+      <div class="brand-line">
+        <span class="brand-mark">EO</span>
+        <div>
+          <h1>Enterprise Ops Platform</h1>
+          <p>多租户供应链订单履约与风控运营平台</p>
+        </div>
+      </div>
+      <form id="loginForm" class="form-grid">
+        <label>
+          <span>用户名</span>
+          <input id="loginUsername" autocomplete="username" value="admin">
+        </label>
+        <label>
+          <span>密码</span>
+          <input id="loginPassword" autocomplete="current-password" type="password" value="password">
+        </label>
+        <label>
+          <span>API 地址</span>
+          <input id="apiBase" value="http://127.0.0.1:8090">
+        </label>
+        <button class="primary" type="submit">登录</button>
+      </form>
+      <div class="hint-row">
+        <span>内置账号：admin / ops / reviewer / warehouse / finance</span>
+        <span>默认密码：password</span>
+      </div>
+    </section>
+  </main>
+
+  <main id="appView" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="workspace-title">
+        <span class="brand-mark small">EO</span>
+        <div>
+          <strong>Ops Console</strong>
+          <small id="tenantLabel">Tenant</small>
+        </div>
+      </div>
+      <nav id="nav" class="nav-list">
+        <button data-view="dashboard" class="active">仪表盘</button>
+        <button data-view="orders">订单中心</button>
+        <button data-view="inventory">库存中心</button>
+        <button data-view="users">用户权限</button>
+        <button data-view="risk">风控规则</button>
+        <button data-view="audit">审计日志</button>
+        <button data-view="health">健康指标</button>
+      </nav>
+      <div class="session-box">
+        <strong id="sessionUser">-</strong>
+        <small id="sessionRoles">-</small>
+        <button id="logoutBtn" class="ghost">退出</button>
+      </div>
+    </aside>
+
+    <section class="content">
+      <header class="topbar">
+        <div>
+          <h2 id="viewTitle">仪表盘</h2>
+          <p id="viewSubtitle">订单、库存、风险和系统健康概览</p>
+        </div>
+        <div class="top-actions">
+          <button class="secondary" data-report="orders">订单报表</button>
+          <button class="secondary" data-report="inventory">库存报表</button>
+          <button class="secondary" data-report="audit">审计报表</button>
+          <button id="refreshBtn" class="secondary">刷新</button>
+        </div>
+      </header>
+
+      <section id="dashboardView" class="view active">
+        <div class="kpi-grid">
+          <article class="kpi"><span>订单总数</span><strong id="kpiOrders">-</strong></article>
+          <article class="kpi"><span>待审风险单</span><strong id="kpiRisk">-</strong></article>
+          <article class="kpi"><span>库存预警</span><strong id="kpiLowStock">-</strong></article>
+          <article class="kpi"><span>平均耗时</span><strong id="kpiLatency">-</strong></article>
+        </div>
+        <div class="split-grid">
+          <section class="panel">
+            <div class="panel-head">
+              <h3>最新订单</h3>
+              <button data-view-jump="orders" class="link-button">查看全部</button>
+            </div>
+            <div id="recentOrders" class="table-wrap"></div>
+          </section>
+          <section class="panel">
+            <div class="panel-head"><h3>运营分析</h3></div>
+            <div class="mini-section">
+              <strong>Order Status</strong>
+              <div id="analyticsOrders" class="table-wrap dense-table"></div>
+            </div>
+            <div class="mini-section">
+              <strong>Risk Products</strong>
+              <div id="analyticsRiskProducts" class="table-wrap dense-table"></div>
+            </div>
+            <div class="mini-section">
+              <strong>Inventory Coverage</strong>
+              <div id="analyticsCoverage" class="table-wrap dense-table"></div>
+            </div>
+          </section>
+          <section class="panel">
+            <div class="panel-head">
+              <h3>系统健康</h3>
+              <button data-view-jump="health" class="link-button">详情</button>
+            </div>
+            <pre id="healthSummary" class="code-box"></pre>
+          </section>
+        </div>
+      </section>
+
+      <section id="ordersView" class="view">
+        <div class="toolbar">
+          <input id="orderSearch" placeholder="订单号 / 客户">
+          <select id="orderStatus">
+            <option value="">全部状态</option>
+            <option>PENDING_REVIEW</option>
+            <option>APPROVED</option>
+            <option>PAID</option>
+            <option>SHIPPED</option>
+            <option>REJECTED</option>
+          </select>
+          <button id="filterOrders" class="secondary">筛选</button>
+        </div>
+        <div class="work-grid">
+          <section class="panel">
+            <div class="panel-head"><h3>订单列表</h3></div>
+            <div id="ordersTable" class="table-wrap"></div>
+          </section>
+          <section class="panel">
+            <div class="panel-head"><h3>创建订单</h3></div>
+            <form id="orderForm" class="form-grid compact">
+              <label><span>客户名称</span><input name="customer_name" value="Enterprise Customer"></label>
+              <label><span>SKU</span><input name="sku" value="SKU-ROUTER"></label>
+              <label><span>仓库</span><input name="warehouse_code" value="SHA-01"></label>
+              <label><span>数量</span><input name="quantity" type="number" min="1" value="1"></label>
+              <button id="previewOrderBtn" class="secondary" type="button">预检订单</button>
+              <button class="primary" type="submit">创建订单</button>
+            </form>
+            <div id="orderPreview" class="detail-box"></div>
+            <div id="orderDetail" class="detail-box"></div>
+          </section>
+        </div>
+      </section>
+
+      <section id="inventoryView" class="view">
+        <div class="toolbar">
+          <input id="inventorySearch" placeholder="SKU / 商品 / 仓库">
+          <select id="inventoryStatus">
+            <option value="">全部库存</option>
+            <option value="LOW">低库存</option>
+            <option value="ACTIVE">ACTIVE</option>
+          </select>
+          <button id="filterInventory" class="secondary">筛选</button>
+        </div>
+        <div class="work-grid">
+          <section class="panel">
+            <div class="panel-head"><h3>库存列表</h3></div>
+            <div id="inventoryTable" class="table-wrap"></div>
+          </section>
+          <section class="panel">
+            <div class="panel-head"><h3>库存调整</h3></div>
+            <form id="inventoryForm" class="form-grid compact">
+              <label><span>SKU</span><input name="sku" value="SKU-SENSOR"></label>
+              <label><span>仓库</span><input name="warehouse_code" value="SHA-01"></label>
+              <label><span>调整数量</span><input name="delta" type="number" value="5"></label>
+              <label><span>原因</span><input name="reason" value="cycle count"></label>
+              <button class="primary" type="submit">提交调整</button>
+            </form>
+          </section>
+        </div>
+      </section>
+
+      <section id="usersView" class="view">
+        <div class="work-grid">
+          <section class="panel">
+            <div class="panel-head"><h3>用户</h3></div>
+            <div id="usersTable" class="table-wrap"></div>
+          </section>
+          <section class="panel">
+            <div class="panel-head"><h3>角色与权限</h3></div>
+            <div id="rolesTable" class="table-wrap"></div>
+            <div class="panel-head compact-head"><h3>权限矩阵</h3></div>
+            <div id="permissionMatrixTable" class="table-wrap dense-table"></div>
+            <div class="ops-forms">
+              <form id="assignRoleForm" class="form-grid compact">
+                <label><span>User</span><select name="user_id" id="roleUserSelect"></select></label>
+                <label><span>Role</span><select name="role_code" id="roleCodeSelect"></select></label>
+                <button class="secondary" type="submit">Assign Role</button>
+              </form>
+              <form id="revokeRoleForm" class="form-grid compact">
+                <label><span>User</span><select name="user_id" id="revokeRoleUserSelect"></select></label>
+                <label><span>Role</span><select name="role_code" id="revokeRoleCodeSelect"></select></label>
+                <button class="secondary" type="submit">Revoke Role</button>
+              </form>
+              <form id="grantPermissionForm" class="form-grid compact">
+                <label><span>Role</span><select name="role_id" id="grantRoleSelect"></select></label>
+                <label><span>Permission</span><select name="permission_code" id="permissionCodeSelect"></select></label>
+                <button class="secondary" type="submit">Grant Permission</button>
+              </form>
+              <form id="revokePermissionForm" class="form-grid compact">
+                <label><span>Role</span><select name="role_id" id="revokePermissionRoleSelect"></select></label>
+                <label><span>Permission</span><select name="permission_code" id="revokePermissionCodeSelect"></select></label>
+                <button class="secondary" type="submit">Revoke Permission</button>
+              </form>
+            </div>
+            <form id="userForm" class="form-grid compact">
+              <label><span>用户名</span><input name="username" placeholder="new.user"></label>
+              <label><span>显示名</span><input name="display_name" placeholder="New User"></label>
+              <label><span>邮箱</span><input name="email" placeholder="new.user@example.com"></label>
+              <label><span>角色</span><input name="roles" placeholder="operator"></label>
+              <button class="primary" type="submit">创建用户</button>
+            </form>
+          </section>
+        </div>
+      </section>
+
+      <section id="riskView" class="view">
+        <div class="work-grid">
+          <section class="panel">
+            <div class="panel-head"><h3>规则列表</h3></div>
+            <div id="riskTable" class="table-wrap"></div>
+          </section>
+          <section class="panel">
+            <div class="panel-head"><h3>新增规则</h3></div>
+            <form id="riskForm" class="form-grid compact">
+              <label><span>编码</span><input name="code" value="BULK_QTY"></label>
+              <label><span>名称</span><input name="name" value="Bulk quantity review"></label>
+              <label><span>字段</span><select name="field"><option>total_amount</option><option>max_quantity</option></select></label>
+              <label><span>阈值</span><input name="threshold" type="number" value="50"></label>
+              <label><span>分值</span><input name="score" type="number" value="85"></label>
+              <button class="primary" type="submit">创建规则</button>
+            </form>
+          </section>
+        </div>
+      </section>
+
+      <section id="auditView" class="view">
+        <div class="toolbar">
+          <input id="auditAction" placeholder="动作，如 order">
+          <input id="auditUser" placeholder="用户 ID">
+          <select id="auditResult"><option value="">全部结果</option><option>OK</option><option>ERROR</option><option>DENIED</option></select>
+          <button id="filterAudit" class="secondary">筛选</button>
+        </div>
+        <section class="panel">
+          <div id="auditTable" class="table-wrap"></div>
+        </section>
+      </section>
+
+      <section id="healthView" class="view">
+        <div class="split-grid">
+          <section class="panel">
+            <div class="panel-head"><h3>Health</h3></div>
+            <pre id="healthBox" class="code-box"></pre>
+          </section>
+          <section class="panel">
+            <div class="panel-head"><h3>Metrics</h3></div>
+            <pre id="metricsBox" class="code-box"></pre>
+          </section>
+        </div>
+        <section class="panel">
+          <div class="panel-head"><h3>最近审计事件</h3></div>
+          <div id="adminAuditTable" class="table-wrap"></div>
+        </section>
+      </section>
+    </section>
+  </main>
+
+  <script src="./app.js"></script>
+</body>
+</html>
